@@ -8,7 +8,16 @@ app.get('/', (req, res) => {
 });
 
 io.on('connection', (socket) => {
-    console.log('A friend connected!');
+    // 🔍 Grab the client's IP address
+    // Behind cloud hosts like Render, the real IP is forwarded in 'x-forwarded-for'
+    let clientIp = socket.handshake.headers['x-forwarded-for'] || socket.handshake.address;
+    
+    // Clean up the IP format if it shows IPv6 localhost shortcuts (like ::1 or ::ffff:)
+    if (clientIp === '::1' || clientIp.includes('127.0.0.1')) {
+        clientIp = 'Localhost (Your Computer)';
+    }
+
+    console.log(`[SERVER ALERT] A user connected from IP: ${clientIp}`);
 
     // Listen for the custom data package object
     socket.on('chat message', (data) => {
@@ -17,14 +26,11 @@ io.on('connection', (socket) => {
     });
 
     socket.on('disconnect', () => {
-        console.log('Someone disconnected.');
+        console.log(`User from ${clientIp} disconnected.`);
     });
 });
 
-// Look for Render's port, otherwise default to 3000 for local testing
 const PORT = process.env.PORT || 3000;
-
 http.listen(PORT, () => {
     console.log('Server is running on port ' + PORT);
 });
-
