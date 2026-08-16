@@ -21,6 +21,10 @@ io.on('connection', (socket) => {
     });
 });
 
-http.listen(3000, () => {
-    console.log('Server is running at http://localhost:3000');
+// Look for Render's port, otherwise default to 3000 for local testing
+const PORT = process.env.PORT || 3000;
+
+http.listen(PORT, () => {
+    console.log('Server is running on port ' + PORT);
 });
+
