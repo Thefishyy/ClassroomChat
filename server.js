@@ -8,20 +8,25 @@ app.get('/', (req, res) => {
 });
 
 io.on('connection', (socket) => {
-    // 🔍 Grab the client's IP address
-    // Behind cloud hosts like Render, the real IP is forwarded in 'x-forwarded-for'
-    let clientIp = socket.handshake.headers['x-forwarded-for'] || socket.handshake.address;
+    // 🔍 Bulletproof way to extract the user's real public IP on Render
+    let clientIp = 'Unknown IP';
     
-    // Clean up the IP format if it shows IPv6 localhost shortcuts (like ::1 or ::ffff:)
+    const forwarded = socket.handshake.headers['x-forwarded-for'];
+    if (forwarded) {
+        // Split by comma in case it passed through multiple hops, and pick the first one
+        clientIp = forwarded.split(',')[0].trim();
+    } else if (socket.handshake.address) {
+        clientIp = socket.handshake.address;
+    }
+
+    // Clean up local system loops if testing at home
     if (clientIp === '::1' || clientIp.includes('127.0.0.1')) {
         clientIp = 'Localhost (Your Computer)';
     }
 
     console.log(`[SERVER ALERT] A user connected from IP: ${clientIp}`);
 
-    // Listen for the custom data package object
     socket.on('chat message', (data) => {
-        // Broadcast the object (username + message text) to everyone
         io.emit('chat message', data);
     });
 
@@ -29,6 +34,7 @@ io.on('connection', (socket) => {
         console.log(`User from ${clientIp} disconnected.`);
     });
 });
+
 
 const PORT = process.env.PORT || 3000;
 http.listen(PORT, () => {
