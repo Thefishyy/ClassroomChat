@@ -8,12 +8,11 @@ app.get('/', (req, res) => {
 });
 
 io.on('connection', (socket) => {
-    // 🔍 The corrected way to extract the user's real public IP on Render
     let clientIp = 'Unknown IP';
     
     const forwarded = socket.handshake.headers['x-forwarded-for'];
     if (forwarded) {
-        // Pick the FIRST IP address in the list, then trim the extra spaces
+        // 🎯 Pick the FIRST IP address in the list, THEN trim it!
         clientIp = forwarded.split(',')[0].trim();
     } else if (socket.handshake.address) {
         clientIp = socket.handshake.address;
