@@ -1,51 +1,70 @@
-<script src="/socket.io/socket.io.js"></script>
-<script>
-    const socket = io();
-    const form = document.getElementById('form');
-    const input = document.getElementById('input');
-    const messages = document.getElementById('messages');
-    const welcome = document.getElementById('welcome');
+<!DOCTYPE html>
+<html>
+<head>
+    <title>School Chatroom</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #222; color: #fff; }
+        #messages { list-style-type: none; padding: 0; max-height: 300px; overflow-y: auto; }
+        #messages li { padding: 8px; margin-bottom: 5px; background: #333; border-radius: 4px; }
+        /* Style the username to make it stand out */
+        .user-tag { color: #00bcd4; font-weight: bold; margin-right: 8px; }
+        #form { display: flex; gap: 10px; margin-top: 20px; }
+        #input { flex-grow: 1; padding: 10px; border-radius: 4px; border: none; }
+        button { padding: 10px 20px; background: #00bcd4; border: none; border-radius: 4px; cursor: pointer; color: white; }
+    </style>
+</head>
+<body>
+    <h2>Private Class Chat</h2>
+    <p id="welcome">Log in to chat...</p>
+    <ul id="messages"></ul>
+    <form id="form" action="">
+        <input id="input" autocomplete="off" placeholder="Type a message..." /><button>Send</button>
+    </form>
 
-    let myUsername = prompt("Enter your username:") || "Anonymous";
-    welcome.textContent = "Chatting as: " + myUsername;
-    
-    // 🎯 FIX: Changed to api.ipify.org?format=json so it returns valid JSON data
-    let myPublicIp = "Checking...";
-    fetch('https://ipify.org')
-        .then(response => response.json())
-        .then(data => {
-            myPublicIp = data.ip;
-            console.log("Your public IP is: " + myPublicIp);
-        })
-        .catch(err => {
-            myPublicIp = "Hidden/VPN User";
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const form = document.getElementById('form');
+        const input = document.getElementById('input');
+        const messages = document.getElementById('messages');
+        const welcome = document.getElementById('welcome');
+
+        // Ask the user for their nickname right when they join
+        let myUsername = prompt("Enter your username:") || "Anonymous";
+        welcome.textContent = "Chatting as: " + myUsername;
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (input.value) {
+                // Send an OBJECT containing both the username and the text
+                socket.emit('chat message', {
+                    user: myUsername,
+                    text: input.value
+                });
+                input.value = '';
+            }
         });
 
-    form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (input.value) {
-            // Send the username, text, AND the public IP we fetched!
-            socket.emit('chat message', {
-                user: myUsername,
-                text: input.value,
-                ip: myPublicIp
-            });
-            input.value = '';
-        }
-    });
-
-    socket.on('chat message', (data) => {
-        const item = document.createElement('li');
-        const nameSpan = document.createElement('span');
-        nameSpan.classList.add('user-tag');
-        nameSpan.textContent = data.user + ":";
-        
-        const textSpan = document.createElement('span');
-        textSpan.textContent = data.text;
-        
-        item.appendChild(nameSpan);
-        item.appendChild(textSpan);
-        messages.appendChild(item);
-        messages.scrollTop = messages.scrollHeight;
-    });
-</script>
+        // Listen for the object broadcasted back from the server
+        socket.on('chat message', (data) => {
+            const item = document.createElement('li');
+            
+            // Create a styled span for the username
+            const nameSpan = document.createElement('span');
+            nameSpan.classList.add('user-tag');
+            nameSpan.textContent = data.user + ":";
+            
+            // Create a span for the actual text message
+            const textSpan = document.createElement('span');
+            textSpan.textContent = data.text;
+            
+            // Put it all together inside the list item
+            item.appendChild(nameSpan);
+            item.appendChild(textSpan);
+            
+            messages.appendChild(item);
+            messages.scrollTop = messages.scrollHeight;
+        });
+    </script>
+</body>
+</html>
