@@ -8,32 +8,23 @@ app.get('/', (req, res) => {
 });
 
 io.on('connection', (socket) => {
-    let clientIp = 'Unknown IP';
-    
-    const forwarded = socket.handshake.headers['x-forwarded-for'];
-    if (forwarded) {
-        // 🎯 Pick the FIRST IP address in the list, THEN trim it!
-        clientIp = forwarded.split(',')[0].trim();
-    } else if (socket.handshake.address) {
-        clientIp = socket.handshake.address;
-    }
-
-    // Clean up local system loops if testing at home
-    if (clientIp === '::1' || clientIp.includes('127.0.0.1')) {
-        clientIp = 'Localhost (Your Computer)';
-    }
-
-    console.log(`[SERVER ALERT] A user connected from IP: ${clientIp}`);
+    console.log('A new client tunnel opened on Render.');
 
     socket.on('chat message', (data) => {
+        // 1. Log the message and the IP to your PRIVATE Render console only
+        console.log(`[SERVER LOG] IP: ${data.ip} | ${data.user}: ${data.text}`);
+        
+        // 2. 🔐 SECURITY STEP: Erase the IP from the data package entirely!
+        delete data.ip;
+        
+        // 3. Now it is completely safe to broadcast. Nobody else can see the IP.
         io.emit('chat message', data);
     });
 
     socket.on('disconnect', () => {
-        console.log(`User from ${clientIp} disconnected.`);
+        console.log('A client tunnel closed.');
     });
 });
-
 
 const PORT = process.env.PORT || 3000;
 http.listen(PORT, () => {
