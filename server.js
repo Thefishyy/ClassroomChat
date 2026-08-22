@@ -8,21 +8,23 @@ app.get('/', (req, res) => {
 });
 
 io.on('connection', (socket) => {
-    console.log('A new client tunnel opened on Render.');
+    // Obtain the true IP address directly from the underlying connection socket
+    const clientIp = socket.handshake.headers['x-forwarded-for'] || socket.handshake.address;
+    console.log(`A new client connected from IP: ${clientIp}`);
 
     socket.on('chat message', (data) => {
-        // 1. Log the message and the IP to your PRIVATE Render console only
-        console.log(`[SERVER LOG] IP: ${data.ip} | ${data.user}: ${data.text}`);
+        // Log securely on the server using the verified connection IP
+        console.log(`[SERVER LOG] IP: ${clientIp} | ${data.user}: ${data.text}`);
         
-        // 2. 🔐 SECURITY STEP: Erase the IP from the data package entirely!
-        delete data.ip;
-        
-        // 3. Now it is completely safe to broadcast. Nobody else can see the IP.
-        io.emit('chat message', data);
+        // Broadcast only the user name and message text to other clients
+        io.emit('chat message', {
+            user: data.user,
+            text: data.text
+        });
     });
 
     socket.on('disconnect', () => {
-        console.log('A client tunnel closed.');
+        console.log('A client disconnected.');
     });
 });
 

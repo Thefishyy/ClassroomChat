@@ -1,70 +1,32 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>School Chatroom</title>
-    <style>
-        body { font-family: sans-serif; padding: 20px; background: #2b2a2a; color: #fff; }
-        #messages { list-style-type: none; padding: 0; max-height: 300px; overflow-y: auto; }
-        #messages li { padding: 8px; margin-bottom: 5px; background: #222; border-radius: 4px; }
-        /* Style the username to make it stand out */
-        .user-tag { color: hwb(0 17% 83%); font-weight: bold; margin-right: 8px; }
-        #form { display: flex; gap: 10px; margin-top: 20px; }
-        #input { flex-grow: 1; padding: 10px; border-radius: 4px; border: none; }
-        button { padding: 10px 20px; background: #1b1b1b; border: none; border-radius: 4px; cursor: pointer; color: rgb(250, 248, 248); }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClassroomChat | Study together</title>
+<style>
+:root{--ink:#17231f;--muted:#74807a;--line:#e5e8e2;--paper:#fcfcf8;--mint:#d9f5e7;--green:#237b5b}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:Georgia,'Times New Roman',serif;background:#eef2eb}button,input{font:inherit}
+.shell{display:grid;grid-template-columns:280px minmax(0,1fr) 250px;min-height:100vh;max-width:1500px;margin:auto;background:var(--paper)}
+.sidebar{display:flex;flex-direction:column;padding:35px 24px;border-right:1px solid var(--line);background:#f6f8f2}.brand{display:flex;align-items:center;gap:11px;margin-bottom:48px;font-size:22px;font-weight:bold;letter-spacing:-.5px}.brand-mark{display:grid;place-items:center;width:33px;height:33px;border-radius:10px 10px 10px 3px;background:var(--green);color:white;font-family:Arial,sans-serif;font-size:17px}.eyebrow{margin:0 0 14px;color:var(--muted);font-family:Arial,sans-serif;font-size:10px;font-weight:bold;letter-spacing:1.8px;text-transform:uppercase}.channel{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;border-radius:8px;color:#5d6861;background:transparent;text-align:left;cursor:pointer}.channel.active{color:var(--ink);background:var(--mint);font-weight:bold}.channel-icon{width:19px;color:var(--green);font-family:Arial,sans-serif;font-size:17px}.side-note{margin-top:auto;padding:18px;border:1px solid #e4e9dd;border-radius:12px;background:#fffef8}.side-note p{margin:0;color:#647169;font-size:13px;line-height:1.5}
+.main{display:flex;min-width:0;flex-direction:column;min-height:100vh}.topbar{display:flex;align-items:center;justify-content:space-between;padding:28px 38px 22px;border-bottom:1px solid var(--line)}.topic{display:flex;align-items:center;gap:13px}.topic-dot{width:12px;height:12px;border-radius:50%;background:#dbac3c;box-shadow:0 0 0 5px #fcf2d1}h1{margin:0;font-size:24px;letter-spacing:-.7px}.subline{margin:4px 0 0;color:var(--muted);font-family:Arial,sans-serif;font-size:12px}.avatar{display:grid;place-items:center;width:35px;height:35px;border:2px solid white;border-radius:50%;background:#b5d6ca;color:#285848;font-family:Arial,sans-serif;font-size:12px;font-weight:bold;box-shadow:0 0 0 1px #cbdad1}
+#messages{display:flex;flex:1;flex-direction:column;gap:22px;margin:0;padding:30px 38px;overflow-y:auto;list-style:none}.message{display:flex;align-items:flex-start;gap:12px;max-width:82%;animation:appear .25s ease-out}.message.mine{align-self:flex-end;flex-direction:row-reverse}.bubble-wrap{min-width:0}.meta{display:flex;align-items:baseline;gap:9px;margin-bottom:6px;font-family:Arial,sans-serif}.mine .meta{justify-content:flex-end}.name{color:var(--ink);font-size:12px;font-weight:bold}.time{color:#a0a9a2;font-size:10px}.bubble{margin:0;padding:12px 15px;border:1px solid var(--line);border-radius:4px 15px 15px 15px;background:white;color:#435049;font-family:Arial,sans-serif;font-size:14px;line-height:1.5;overflow-wrap:anywhere}.mine .bubble{border-color:#c6ead7;border-radius:15px 4px 15px 15px;background:var(--mint);color:#285743}.composer{display:flex;gap:10px;margin:0 38px 28px;padding:7px 7px 7px 16px;border:1px solid #dfe5dc;border-radius:12px;background:white;box-shadow:0 7px 24px rgba(35,71,53,.06)}#input{flex:1;min-width:0;border:0;outline:0;color:var(--ink);font-family:Arial,sans-serif;font-size:14px}#input::placeholder{color:#a6afa8}.send{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:8px;background:var(--green);color:white;font-family:Arial,sans-serif;font-size:19px;cursor:pointer;transition:transform .2s,background .2s}.send:hover{background:#185e44;transform:translateY(-1px)}
+.details{padding:35px 24px;border-left:1px solid var(--line);background:#fbfcf8}.details h2{margin:0 0 24px;font-size:17px}.people{display:flex;flex-direction:column;gap:17px}.person{display:flex;align-items:center;gap:10px;font-family:Arial,sans-serif;font-size:12px}.person .avatar{position:relative;width:29px;height:29px;font-size:10px}.person .avatar::after{position:absolute;right:-1px;bottom:-1px;width:7px;height:7px;border:2px solid #fbfcf8;border-radius:50%;background:#55ae76;content:''}.role{display:block;margin-top:3px;color:var(--muted);font-size:10px}
+.modal-backdrop{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(23,35,31,.28)}.join-card{width:min(390px,100%);padding:34px;border-radius:16px;background:var(--paper);box-shadow:0 20px 55px rgba(23,35,31,.18)}.join-card h2{margin:0 0 8px;font-size:26px}.join-card p{margin:0 0 24px;color:var(--muted);font-family:Arial,sans-serif;font-size:13px;line-height:1.5}#username{width:100%;padding:13px 14px;border:1px solid #d9e2d9;border-radius:8px;outline-color:var(--green);font-family:Arial,sans-serif}.join{width:100%;margin-top:12px;padding:13px;border:0;border-radius:8px;background:var(--green);color:white;font-family:Arial,sans-serif;font-weight:bold;cursor:pointer}.hidden{display:none}@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){.shell{grid-template-columns:220px minmax(0,1fr)}.details{display:none}.topbar,#messages{padding-left:25px;padding-right:25px}.composer{margin-right:25px;margin-left:25px}}@media(max-width:620px){.shell{display:block}.sidebar{display:none}.topbar{padding:20px 16px 17px}#messages{min-height:calc(100vh - 151px);padding:22px 16px}.composer{margin:0 12px 14px}.message{max-width:92%}h1{font-size:20px}}
+</style>
 </head>
 <body>
-    <h2>Private Class Chat</h2>
-    <p id="welcome">Log in to chat...</p>
-    <ul id="messages"></ul>
-    <form id="form" action="">
-        <input id="input" autocomplete="off" placeholder="Type a message..." /><button>Send</button>
-    </form>
-
-    <script src="/socket.io/socket.io.js"></script>
-    <script>
-        const socket = io();
-        const form = document.getElementById('form');
-        const input = document.getElementById('input');
-        const messages = document.getElementById('messages');
-        const welcome = document.getElementById('welcome');
-
-        // Ask the user for their nickname right when they join
-        let myUsername = prompt("Enter your username:") || "Anonymous";
-        welcome.textContent = "Chatting as: " + myUsername;
-
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            if (input.value) {
-                // Send an OBJECT containing both the username and the text
-                socket.emit('chat message', {
-                    user: myUsername,
-                    text: input.value
-                });
-                input.value = '';
-            }
-        });
-
-        // Listen for the object broadcasted back from the server
-        socket.on('chat message', (data) => {
-            const item = document.createElement('li');
-            
-            // Create a styled span for the username
-            const nameSpan = document.createElement('span');
-            nameSpan.classList.add('user-tag');
-            nameSpan.textContent = data.user + ":";
-            
-            // Create a span for the actual text message
-            const textSpan = document.createElement('span');
-            textSpan.textContent = data.text;
-            
-            // Put it all together inside the list item
-            item.appendChild(nameSpan);
-            item.appendChild(textSpan);
-            
-            messages.appendChild(item);
-            messages.scrollTop = messages.scrollHeight;
-        });
-    </script>
+<div class="shell">
+<aside class="sidebar"><div class="brand"><span class="brand-mark">C</span> ClassroomChat</div><p class="eyebrow">Your spaces</p><button class="channel active" type="button"><span class="channel-icon">#</span> General</button><button class="channel" type="button"><span class="channel-icon">#</span> Project groups</button><button class="channel" type="button"><span class="channel-icon">#</span> Study lounge</button><div class="side-note"><p><strong>Keep it thoughtful.</strong><br>Small questions can lead to big ideas.</p></div></aside>
+<main class="main"><header class="topbar"><div class="topic"><span class="topic-dot"></span><div><h1>General</h1><p class="subline">A calm place to share, ask, and learn</p></div></div><div class="avatar" id="current-avatar">?</div></header><ul id="messages" aria-live="polite"></ul><form id="form" class="composer" action=""><input id="input" autocomplete="off" placeholder="Write something to the class..." aria-label="Message"><button class="send" aria-label="Send message" title="Send message">&rarr;</button></form></main>
+<aside class="details"><p class="eyebrow">In this space</p><h2>Classmates</h2><div class="people"><div class="person"><span class="avatar">AM</span><div>Alex Morgan<span class="role">Student</span></div></div><div class="person"><span class="avatar" style="background:#f4d9bf;color:#805634">JR</span><div>Jamie Rivera<span class="role">Student</span></div></div><div class="person"><span class="avatar" style="background:#e2d8f0;color:#684d80">TK</span><div>Taylor Kim<span class="role">Student</span></div></div><div class="person"><span class="avatar" style="background:#f3e1a9;color:#806b22">MS</span><div>Ms. Singh<span class="role">Teacher</span></div></div></div></aside>
+</div>
+<div class="modal-backdrop" id="join-modal"><form class="join-card" id="join-form"><h2>Welcome in.</h2><p>Choose a name for this class space. You can change it any time.</p><input id="username" maxlength="30" autocomplete="nickname" placeholder="Your name" required><button class="join" type="submit">Enter the classroom</button></form></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket=io();const form=document.getElementById('form');const joinForm=document.getElementById('join-form');const modal=document.getElementById('join-modal');const input=document.getElementById('input');const username=document.getElementById('username');const messages=document.getElementById('messages');const currentAvatar=document.getElementById('current-avatar');let myUsername='';username.focus();
+joinForm.addEventListener('submit',event=>{event.preventDefault();myUsername=username.value.trim()||'Anonymous';currentAvatar.textContent=myUsername.slice(0,2).toUpperCase();modal.classList.add('hidden');input.focus()});form.addEventListener('submit',event=>{event.preventDefault();const text=input.value.trim();if(!text||!myUsername)return;socket.emit('chat message',{user:myUsername,text});input.value=''});socket.on('chat message',data=>{const item=document.createElement('li');item.className='message'+(data.user===myUsername?' mine':'');item.innerHTML='<span class="avatar">'+data.user.slice(0,2).toUpperCase()+'</span><div class="bubble-wrap"><div class="meta"><span class="name"></span><span class="time">now</span></div><p class="bubble"></p></div>';item.querySelector('.name').textContent=data.user;item.querySelector('.bubble').textContent=data.text;messages.appendChild(item);messages.scrollTop=messages.scrollHeight});
+</script>
 </body>
 </html>
